@@ -83,6 +83,7 @@ class front_page_scheduler {
                 $ps_start = call_user_func( $func_valid_time, $options[ 'front_page_scheduler_start' ] );
                 // get and validate time to stop
                 $ps_stop = call_user_func( $func_valid_time, $options[ 'front_page_scheduler_stop' ] );
+                if ( '' === $ps_start || '' === $ps_stop ) continue;
                 // get week day to stop
                 $op_weekday = $options[ 'front_page_scheduler_weekday' ];
 
@@ -192,6 +193,7 @@ class front_page_scheduler {
                 $ps_start = call_user_func( $func_valid_time, $input[ 'front_page_scheduler_start' ] );
                 // get (and validate) time to stop on this group
                 $ps_stop = call_user_func( $func_valid_time, $input[ 'front_page_scheduler_stop' ] );
+                if ( '' === $ps_start || '' === $ps_stop ) continue;
                 // get week day on this group
                 $ps_weekday = array_filter( $input[ 'front_page_scheduler_weekday' ], 'is_numeric' );
                 // if day "0" (everyday) is set, it's the only day needed (cause it means "everyday", right?)
@@ -232,10 +234,7 @@ class front_page_scheduler {
             // converting
             $hora = intval( '0' . $hora );
             $minuto = intval( '0' . $minuto );
-            // summing
-            $minutos = ( $hora * 60 ) + $minuto;
-            // checking validity
-            if ( $minutos >= 0 && $minutos < ( 23 * 60 ) + 59 )
+            if ( $hora < 24 && $minuto < 60 )
                 $t = substr( '0' . $hora, -2 ) . ':' . substr( '0' . $minuto, -2 );
         }
         return $t;
