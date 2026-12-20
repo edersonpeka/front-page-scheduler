@@ -66,6 +66,13 @@ class front_page_scheduler {
                 // down one level
                 $arr_options = $arr_options[ 'front_page_scheduler_json' ];
             endif;
+            // Read the site clock once for all rules, including sites with a fixed UTC offset.
+            list( $weekday, $time ) = explode( ' ', current_time( 'w Hi' ) );
+            $tnow = intval( $time );
+            // Rules use Sunday = 1 through Saturday = 7, with 0 reserved for every day.
+            $twday = intval( $weekday ) + 1;
+            $twyes = ( 1 === $twday ) ? 7 : $twday - 1;
+
             // iterate over each saved rule
             if ( $arr_options ) foreach ( $arr_options as $options ) :
                 // get alternate page
@@ -76,6 +83,7 @@ class front_page_scheduler {
                 $ps_start = call_user_func( $func_valid_time, $options[ 'front_page_scheduler_start' ] );
                 // get and validate time to stop
                 $ps_stop = call_user_func( $func_valid_time, $options[ 'front_page_scheduler_stop' ] );
+                if ( '' === $ps_start || '' === $ps_stop ) continue;
                 // get week day to stop
                 $op_weekday = $options[ 'front_page_scheduler_weekday' ];
 
@@ -91,23 +99,6 @@ class front_page_scheduler {
                     $ps_weekday = array_filter( $op_weekday, 'is_numeric' );
                     // if it's not, we assume it's zero
                     if ( !$ps_weekday ) $ps_weekday = array( 0 );
-                    $tzprev = false;
-                    // set current timezone
-                    if ( $tz = get_option( 'timezone_string' ) ) {
-                        // save current server tz
-                        $tzprev = date('e');
-                        // set php tz temporarily to wp tz
-                        date_default_timezone_set( $tz );
-                    }
-                    // get the current time
-                    $tnow = intval( date( 'Hi' ) );
-                    // get the week day (today)
-                    $twday = intval( date( 'w' ) ) + 1;
-                    // get the week day (yesterday)
-                    $twyes = ( ( $twday + 6 ) % 8 ) + 1;
-                    // set php tz back to original
-                    if ( $tzprev ) date_default_timezone_set( $tzprev );
-
                     // if our chosen period crosses the midnight, and we're
                     //   in it, let's return the alternate page id
                     if ( $ps_start > $ps_stop ) {
@@ -202,6 +193,7 @@ class front_page_scheduler {
                 $ps_start = call_user_func( $func_valid_time, $input[ 'front_page_scheduler_start' ] );
                 // get (and validate) time to stop on this group
                 $ps_stop = call_user_func( $func_valid_time, $input[ 'front_page_scheduler_stop' ] );
+                if ( '' === $ps_start || '' === $ps_stop ) continue;
                 // get week day on this group
                 $ps_weekday = array_filter( $input[ 'front_page_scheduler_weekday' ], 'is_numeric' );
                 // if day "0" (everyday) is set, it's the only day needed (cause it means "everyday", right?)
@@ -242,10 +234,7 @@ class front_page_scheduler {
             // converting
             $hora = intval( '0' . $hora );
             $minuto = intval( '0' . $minuto );
-            // summing
-            $minutos = ( $hora * 60 ) + $minuto;
-            // checking validity
-            if ( $minutos >= 0 && $minutos < ( 23 * 60 ) + 59 )
+            if ( $hora < 24 && $minuto < 60 )
                 $t = substr( '0' . $hora, -2 ) . ':' . substr( '0' . $minuto, -2 );
         }
         return $t;
